@@ -1,5 +1,4 @@
 import torch.nn as nn
-import torch.nn.functional as F
 
 
 class ResBlock(nn.Module):
@@ -51,7 +50,8 @@ class UltimateTicTacToeNet(nn.Module):
             nn.Tanh()
         )
 
-    def _conv_bn_relu(self, in_channels, out_channels, kernel_size):
+    @staticmethod
+    def _conv_bn_relu(in_channels, out_channels, kernel_size):
         """Вспомогательная функция для создания слоя"""
         return nn.Sequential(
             nn.Conv2d(in_channels, out_channels, kernel_size, padding=kernel_size // 2),
@@ -66,4 +66,4 @@ class UltimateTicTacToeNet(nn.Module):
         policy = self.policy_head(x)
         value = self.value_head(x)
 
-        return F.log_softmax(policy, dim=1), value
+        return policy, value

@@ -1,4 +1,3 @@
-# mcts.py
 import math
 
 import torch
@@ -7,7 +6,7 @@ from game_logic import *
 
 
 class MCTSNode:
-    def __init__(self, board, player=0, move=None, parent=None, allowed_mini_board=None, lock_won_boxes=True):
+    def __init__(self, board, player=0, move=None, parent=None, allowed_mini_board=None):
         self.board = board.copy()
         self.player = player
         self.move = move
@@ -17,17 +16,17 @@ class MCTSNode:
         self.value_sum = 0
         self.prior = 0
         self.allowed_mini_board = allowed_mini_board
-        self.lock_won_boxes = lock_won_boxes
-        self.legal_moves = get_legal_moves(board, allowed_mini_board, lock_won_boxes)
+        self.legal_moves = get_legal_moves(board, allowed_mini_board)
         self.is_terminal = self._is_terminal()
         self.game_over = False
         self.winner = None
 
     def _is_terminal(self):
-        winner, over = is_game_over(self.board, self.lock_won_boxes)
+        winner, over = is_game_over(self.board)
         self.game_over = over
         self.winner = winner
         return len(self.legal_moves) == 0 or over
+
 
 def mcts_search(model, root, num_simulations=50):
     device = next(model.parameters()).device
@@ -69,6 +68,7 @@ def mcts_search(model, root, num_simulations=50):
     best_child = max(root.children, key=lambda c: c.visits)
     return best_child.move  # ← это (r, c)
 
+
 def expand(self, policy):
     self.children = []
     for move in self.legal_moves:
@@ -79,13 +79,15 @@ def expand(self, policy):
 
         # Если поле заполнено — разрешить любой ход
         br, bc = move[0] // 3, move[1] // 3
-        if (check_mini_winner(next_board[:, br*3:br*3+3, bc*3:bc*3+3]) != -1 or
-            is_mini_board_full(next_board, br, bc)):
+        if (check_mini_winner(next_board[:, br * 3:br * 3 + 3, bc * 3:bc * 3 + 3]) != -1 or
+                is_mini_board_full(next_board, br, bc)):
             next_allowed = None
 
         child = MCTSNode(
-            next_board, next_player, move, self, next_allowed, self.lock_won_boxes
+            next_board, next_player, move, self, next_allowed
         )
         self.children.append(child)
         child.prior = policy[move[0] * 9 + move[1]]
+
+
 MCTSNode.expand = expand

@@ -1,4 +1,3 @@
-# gui.py
 import tkinter as tk
 from tkinter import messagebox
 
@@ -24,11 +23,6 @@ class UltimateTicTacToeGUI:
 
         tk.Label(menu_frame, text="Ultimate Tic-Tac-Toe", font=("Arial", 18, "bold")).pack(pady=10)
 
-        tk.Label(menu_frame, text="Выберите режим:", font=("Arial", 12)).pack(pady=5)
-        self.lock_var = tk.BooleanVar(value=True)
-        tk.Radiobutton(menu_frame, text="С блокировкой выигранных полей", variable=self.lock_var, value=True).pack()
-        tk.Radiobutton(menu_frame, text="Без блокировки", variable=self.lock_var, value=False).pack()
-
         tk.Label(menu_frame, text="Кто ходит первым?", font=("Arial", 12)).pack(pady=5)
         self.first_var = tk.StringVar(value="human")
         tk.Radiobutton(menu_frame, text="Я", variable=self.first_var, value="human").pack()
@@ -38,7 +32,6 @@ class UltimateTicTacToeGUI:
             pady=20)
 
     def start_game(self):
-        self.lock_won_boxes = self.lock_var.get()
         self.setup_game_ui()
 
     def setup_game_ui(self):
@@ -123,7 +116,7 @@ class UltimateTicTacToeGUI:
     def human_move(self, r, c):
         print(f"\n👤 ЧЕЛОВЕК делает ход: ({r}, {c})")
 
-        if not is_move_legal(self.board, (r, c), self.allowed_mini_board, self.lock_won_boxes):
+        if not is_move_legal(self.board, (r, c), self.allowed_mini_board):
             print(f"❌ Ход ({r}, {c}) нелегален! allowed_mini_board = {self.allowed_mini_board}")
             return
 
@@ -145,10 +138,9 @@ class UltimateTicTacToeGUI:
 
     def ai_move(self):
         print(f"\n🤖 ИИ ДЕЛАЕТ ХОД")
-        print(f"📍 allowed_mini_board: {self.allowed_mini_board or 'любое'}")
 
         # Проверка легальных ходов
-        legal_moves = get_legal_moves(self.board, self.allowed_mini_board, self.lock_won_boxes)
+        legal_moves = get_legal_moves(self.board, self.allowed_mini_board)
         print(f"🔢 Найдено легальных ходов: {len(legal_moves)}")
         if len(legal_moves) == 0:
             print("❌ Нет легальных ходов!")
@@ -158,8 +150,7 @@ class UltimateTicTacToeGUI:
         root_node = MCTSNode(
             self.board.copy(),
             player=0,
-            allowed_mini_board=self.allowed_mini_board,
-            lock_won_boxes=self.lock_won_boxes
+            allowed_mini_board=self.allowed_mini_board
         )
         print(f"🧠 MCTS: запуск с {50} симуляциями...")
 
@@ -179,7 +170,7 @@ class UltimateTicTacToeGUI:
         print(f"🎉 ИИ выбрал ход: {move}")
 
         # Проверка: можно ли сделать ход
-        if not is_move_legal(self.board, move, self.allowed_mini_board, self.lock_won_boxes):
+        if not is_move_legal(self.board, move, self.allowed_mini_board):
             print(f"❌ Ход {move} нелегален! Это ошибка логики.")
             return
 
@@ -202,7 +193,7 @@ class UltimateTicTacToeGUI:
         self.info_label.config(text="Твой ход (O)")
 
         # Проверяем конец игры
-        winner, over = is_game_over(self.board, self.lock_won_boxes)
+        winner, over = is_game_over(self.board)
         if over:
             result = "AI победил!" if winner == 0 else "Ты победил!" if winner == 1 else "Ничья!"
             print(f"🏁 ИГРА ОКОНЧЕНА: {result}")
@@ -222,7 +213,7 @@ if __name__ == "__main__":
     # 3. Переносим модель на устройство
     model = model.to(device)
     # 4. Загружаем веса
-    model.load_state_dict(torch.load("utt_model_final.pth", map_location=device, weights_only=True))
+    model.load_state_dict(torch.load("utt_model_final_1.pth", map_location=device, weights_only=True))
     # 5. Переводим в режим инференса
     model.eval()
 
